@@ -25,14 +25,9 @@
 <footer class="footer">AS VELARION · CLUB OFFICE · VERSION 1.0</footer></main>
 <div id="playerModal" class="modal hidden"><div class="dialog"><h3 id="modalTitle">선수 등록</h3><form id="playerForm" class="formGrid"><div class="field"><label>선수 이름</label><input id="pName" required></div><div class="row2"><div class="field"><label>포지션</label><select id="pPos"><option>GK</option><option>DF</option><option>MF</option><option>FW</option></select></div><div class="field"><label>소속 그룹</label><select id="pGroup"><option>1군</option><option>B군</option></select></div></div><div class="field"><label>시장 가치 (M)</label><input id="pValue" type="number" min="0" step="0.1" value="0"></div><div class="field"><label>메모</label><textarea id="pNote" placeholder="선수 관련 메모"></textarea></div><div class="dialogFoot"><button type="button" class="btn" id="cancelPlayer">취소</button><button class="btn primary" type="submit">저장</button></div></form></div></div>
 <script>
-const KEY="as_velarion_club_office_v2";
-const seed=[
-["시니살로","GK","1군"],["구성윤","GK","B군"],
-["프림퐁","DF","1군"],["아체르비","DF","1군"],["뤼카 디뉴","DF","1군"],["디사시","DF","1군"],["이한범","DF","1군"],["아센시오","DF","B군"],["트러스티","DF","B군"],["니코 윌리엄스","DF","1군"],
-["모르텐 히올만","MF","1군"],["데폴","MF","1군"],["마이키 무어","MF","B군"],["이강인","MF","1군"],["레온 고레츠카","MF","1군"],["엥얼스","MF","1군"],["칼럼 맥그리거","MF","B군"],["백승호","MF","B군"],["해리 윌슨","MF","B군"],["배준호","MF","1군"],["제임스 가너","MF","1군"],["토날리","MF","1군"],["루카스 페레이라","MF","1군"],
-["일디즈","FW","1군"],["양현준","FW","1군"],["양민혁","FW","B군"],["도미닉 칼버트르윈","FW","1군"],["오야르사발","FW","1군"],["카스퍼 호그","FW","B군"],["킹슬리 코망","FW","1군"],["빅토르 요케레스","FW","1군"],["카밀로 두란","FW","1군"],["김예건","FW","B군"],["벤자민 니그렌","FW","1군"]
-];
-const initial={players:seed.map((p,i)=>({id:"p"+i,name:p[0],pos:p[1],group:p[2],value:0,note:""})),transactions:[],base:250};
+const KEY="as_velarion_club_office_v3";
+const seed=[];
+const initial={players:[],transactions:[],base:250};
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch{data=initial}
 if(!data.players||!data.transactions)data=initial;
 const $=id=>document.getElementById(id);const save=()=>localStorage.setItem(KEY,JSON.stringify(data));const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
