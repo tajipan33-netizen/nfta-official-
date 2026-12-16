@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "AS VELARION Club Office",
+  "short_name": "VELARION",
+  "description": "AS VELARION 선수단 및 구단 재정 관리",
+  "lang": "ko",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f6fa",
+  "theme_color": "#101c32",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
