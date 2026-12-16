@@ -1,1 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="112" fill="#101c32"/><path d="M256 62 405 116v125c0 105-60 166-149 210-89-44-149-105-149-210V116z" fill="none" stroke="#d9c18f" stroke-width="18"/><path d="M256 93 376 137v103c0 86-47 139-120 178-73-39-120-92-120-178V137z" fill="#1b2b47"/><text x="256" y="285" fill="#ead8ad" font-family="Arial,sans-serif" font-size="118" font-weight="800" text-anchor="middle" letter-spacing="-8">AV</text><path d="M188 329h136" stroke="#c7a86b" stroke-width="10" stroke-linecap="round"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#263b5d"/><stop offset="1" stop-color="#0b1425"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f1dfb5"/><stop offset="1" stop-color="#b58b4b"/></linearGradient></defs>
+<rect width="512" height="512" rx="112" fill="url(#g)"/>
+<path d="M256 48 420 112v143c0 105-66 169-164 209C158 424 92 360 92 255V112z" fill="none" stroke="url(#gold)" stroke-width="16"/>
+<path d="M256 79 389 131v121c0 84-52 139-133 176-81-37-133-92-133-176V131z" fill="#14243d" stroke="#d8bd88" stroke-width="5"/>
+<path d="M164 179 256 111l92 68-92-26z" fill="url(#gold)" opacity=".92"/>
+<text x="256" y="300" fill="#f5e7c8" font-family="Georgia,serif" font-size="156" font-weight="bold" text-anchor="middle" letter-spacing="-12">AK</text>
+<path d="M166 344h180" stroke="#c7a86b" stroke-width="9" stroke-linecap="round"/>
+<text x="256" y="389" fill="#d9c18f" font-family="Arial,sans-serif" font-size="27" font-weight="700" text-anchor="middle" letter-spacing="5">KIII FC</text>
+</svg>
