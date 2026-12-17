@@ -28,9 +28,28 @@
 .transferIn{color:var(--green);font-weight:800}.transferOut{color:var(--red);font-weight:800}
 @media(max-width:760px){.moduleGrid{grid-template-columns:1fr}.pitch{min-height:390px;padding:12px 4px}.pitchSlot{min-width:58px;width:22%}.pitchSlot select{font-size:9px}}
 
+
+#authGate{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:18px}
+.authCard{width:min(420px,100%);background:white;border:1px solid var(--line);border-radius:20px;padding:28px;box-shadow:var(--shadow)}
+.authCard .crest{margin-bottom:18px}.authCard h1{font-size:22px;margin:0 0 6px;color:var(--ink)}.authCard p{color:var(--muted);font-size:12px;margin:0 0 20px}
+.authCard .field{margin-bottom:13px}.authCard .btn{width:100%;padding:12px}.authError{min-height:18px;color:var(--red);font-size:11px;margin-top:10px}
+#signOut{border:1px solid var(--line);background:white;color:var(--muted);border-radius:9px;padding:8px 11px;font-size:11px;font-weight:700}
 </style></head>
-<body><main class="shell">
-<header class="top"><div class="brand"><div class="crest">AK</div><div class="wordmark">KIII KIII FC<small>OFFICIAL CLUB OFFICE</small></div></div><div class="topRight"><div class="owner">CLUB OWNER CONSOLE · PRIVATE MANAGEMENT</div><button class="installBtn" id="installApp" hidden>앱 설치</button></div></header>
+<body>
+<!-- SUPABASE_AUTH_GATE -->
+<section id="authGate">
+ <form class="authCard" id="adminLoginForm">
+  <div class="crest">AK</div>
+  <h1>구단 관리자 로그인</h1>
+  <p>KIII KIII FC · AS VELARION 관리 시스템</p>
+  <div class="field"><label for="adminEmail">이메일</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="관리자 이메일"></div>
+  <div class="field"><label for="adminPassword">비밀번호</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="비밀번호"></div>
+  <button class="btn primary" id="loginSubmit" type="submit">로그인</button>
+  <div class="authError" id="authError" role="alert"></div>
+ </form>
+</section>
+<main class="shell" id="clubApp" style="display:none">
+<header class="top"><div class="brand"><div class="crest">AK</div><div class="wordmark">KIII KIII FC<small>OFFICIAL CLUB OFFICE</small></div></div><div class="topRight"><div class="owner">CLUB OWNER CONSOLE · PRIVATE MANAGEMENT</div><button id="signOut" type="button">로그아웃</button><button class="installBtn" id="installApp" hidden>앱 설치</button></div></header>
 <section class="hero"><div><div class="eyebrow">EST. · CLUB MANAGEMENT</div><h1>구단 운영 센터</h1><p>선수단과 구단 재정을 한곳에서 관리합니다.</p></div><div class="balanceHero"><span>현재 구단 잔액</span><strong id="heroBalance">250M</strong></div></section>
 <nav class="tabs"><button class="tab active" data-tab="squad">선수단 관리</button><button class="tab" data-tab="finance">재정 관리</button><button class="tab" data-tab="league">리그 순위</button><button class="tab" data-tab="transfers">이적 시장</button><button class="tab" data-tab="builder">스쿼드 메이커</button></nav>
 <section id="squadView">
