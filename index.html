@@ -49,10 +49,9 @@ body.public-mode .owner{color:#d4b56a}
   <div class="crest">AK</div>
   <h1>구단 관리자 로그인</h1>
   <p>KIII KIII FC · AS VELARION 관리 시스템</p>
-  <div class="field"><label for="adminEmail">이메일</label><input id="adminEmail" type="email" autocomplete="username" required placeholder="관리자 이메일"></div>
-  <div class="field"><label for="adminPassword">비밀번호</label><input id="adminPassword" type="password" autocomplete="current-password" required placeholder="비밀번호"></div>
-  <button class="btn primary" id="loginSubmit" type="submit">로그인</button>
-  <div class="authError" id="authError" role="alert"></div>
+  <div class="field"><label for="adminEmail">관리자 이메일</label><input id="adminEmail" type="email" value="tajipan33@gmail.com" readonly required></div>
+  <button class="btn primary" id="loginSubmit" type="submit">로그인 링크 받기</button>
+  <div class="authError" id="authError" role="alert">등록된 관리자 이메일로 보안 로그인 링크를 전송합니다.</div>
  </form>
 </section>
 <main class="shell" id="clubApp" style="display:none">
@@ -218,18 +217,27 @@ document.getElementById("adminAccess").addEventListener("click",()=>{gate.style.
 document.getElementById("closeAdminGate").addEventListener("click",()=>{gate.style.display="none";});
 document.addEventListener("click",e=>{if(!currentSession){const b=e.target.closest("button");if(b&&!b.classList.contains("tab")&&!["adminAccess","closeAdminGate","exportBtn","installApp"].includes(b.id)){e.preventDefault();e.stopImmediatePropagation();}}},true);
 document.addEventListener("submit",e=>{if(!currentSession&&e.target.id!=="adminLoginForm"){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.getElementById("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();errorBox.textContent="";loginButton.disabled=true;loginButton.textContent="로그인 중...";
- const {data,error}=await supabase.auth.signInWithPassword({email:document.getElementById("adminEmail").value.trim(),password:document.getElementById("adminPassword").value});
- if(error){errorBox.textContent="로그인 실패: 이메일 또는 비밀번호를 확인하세요.";loginButton.disabled=false;loginButton.textContent="로그인";return;}
- show(data.session);await connect();loginButton.disabled=false;loginButton.textContent="로그인";
+document.getElementById("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();errorBox.textContent="";loginButton.disabled=true;loginButton.textContent="전송 중...";
+ const email=document.getElementById("adminEmail").value.trim().toLowerCase();
+ if(email!=="tajipan33@gmail.com"){errorBox.textContent="허용되지 않은 관리자 이메일입니다.";loginButton.disabled=false;loginButton.textContent="로그인 링크 받기";return;}
+ const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});
+ if(error){errorBox.textContent="로그인 링크 전송 실패: "+(error.message||"Supabase Auth 설정을 확인하세요.");loginButton.disabled=false;loginButton.textContent="로그인 링크 받기";return;}
+ errorBox.textContent="로그인 링크를 전송했습니다. 이메일을 확인하고 링크를 눌러 로그인하세요.";
+ loginButton.disabled=false;loginButton.textContent="로그인 링크 다시 받기";
 });
 document.getElementById("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();profile=null;show(null)});
 supabase.auth.onAuthStateChange((_event,s)=>{show(s);if(!s){profile=null;loadPublicCloud().catch(e=>console.error(e));}});
 </script>
 <script>
 const KEY="as_velarion_club_office_v3";
-const seed=[];
-const initial={players:[],transactions:[],base:250};
+const seed=[
+ {name:"시니살로",pos:"GK"},{name:"구성윤",pos:"GK"},
+ {name:"프림퐁",pos:"DF"},{name:"아체르비",pos:"DF"},{name:"뤼카 디뉴",pos:"DF"},{name:"디사시",pos:"DF"},{name:"이한범",pos:"DF"},{name:"아센시오",pos:"DF"},{name:"트러스티",pos:"DF"},{name:"니코 윌리엄스",pos:"DF"},
+ {name:"모르텐 히올만",pos:"MF"},{name:"데폴",pos:"MF"},{name:"마이키 무어",pos:"MF"},{name:"이강인",pos:"MF"},{name:"레온 고레츠카",pos:"MF"},{name:"엥얼스",pos:"MF"},{name:"칼럼 맥그리거",pos:"MF"},{name:"백승호",pos:"MF"},{name:"해리 윌슨",pos:"MF"},{name:"배준호",pos:"MF"},{name:"제임스 가너",pos:"MF"},{name:"토날리",pos:"MF"},
+ {name:"일디즈",pos:"FW"},{name:"양현준",pos:"FW"},{name:"양민혁",pos:"FW"},{name:"도미닉 칼버트르윈",pos:"FW"},{name:"오야르사발",pos:"FW"},{name:"카스퍼 호그",pos:"FW"},{name:"킹슬리 코망",pos:"FW"},{name:"빅토르 요케레스",pos:"FW"},{name:"카밀로 두란",pos:"FW"},{name:"김예건",pos:"FW"},{name:"벤자민 니그렌",pos:"FW"},
+ {name:"루카스 페레이라",pos:"MF"}
+].map((p,i)=>({id:"seed-"+(i+1),name:p.name,pos:p.pos,group:"1군",value:0,goals:0,assists:0,saves:0,note:"",photo:""}));
+const initial={players:seed,transactions:[],base:250};
 let data;try{data=JSON.parse(localStorage.getItem(KEY))||initial}catch{data=initial}
 if(!data.players||!data.transactions)data=initial;
 const $=id=>document.getElementById(id);const save=()=>{localStorage.setItem(KEY,JSON.stringify(data));window.queueClubCloudSync?.()};window.getClubData=()=>data;window.setClubData=next=>{data=next;localStorage.setItem(KEY,JSON.stringify(data));render()};const fmt=n=>Number(n||0).toLocaleString("en-US",{maximumFractionDigits:2});
