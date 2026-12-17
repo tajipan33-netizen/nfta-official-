@@ -139,15 +139,14 @@ async function loadCloud(){
  if(ps.length||tx.length||teams.length||ms.length||trs.length||ls.length){
   const d={
    base:Number(p.balance||250000000)/1000000,
-   players:ps.map(x=>({id:x.client_id||x.id,name:x.name,pos:x.position,group:x.player_group||"1군",value:Number(x.market_value||0),goals:x.goals||0,assists:x.assists||0,saves:x.saves||0,note:x.notes||"",photo:x.photo_url||""})),
-   transactions:tx.map(x=>({id:x.client_id||x.id,type:x.transaction_type,title:x.category,amount:Number(x.amount||0)/1000000,date:x.transaction_date||x.created_at.slice(0,10)})),
-   leagueTeams:teams.map(x=>x.name),
-   matches:ms.map(x=>({id:x.client_id||x.id,home:x.home_team,away:x.away_team,hg:x.home_goals,ag:x.away_goals,date:x.match_date})),
-   transfers:trs.map(x=>({id:x.client_id||x.id,type:x.transfer_type,player:x.player_name,club:x.counterparty_club,fee:Number(x.fee||0),date:x.transfer_date,pos:x.position,group:x.group_name})),
-   lineups:Object.fromEntries(ls.map(x=>[x.formation,x.lineup||{}]))
+   players:ps.length?ps.map(x=>({id:x.client_id||x.id,name:x.name,pos:x.position,group:x.player_group||"1군",value:Number(x.market_value||0),goals:x.goals||0,assists:x.assists||0,saves:x.saves||0,note:x.notes||"",photo:x.photo_url||""})):local().players||[],
+   transactions:tx.length?tx.map(x=>({id:x.client_id||x.id,type:x.transaction_type,title:x.category,amount:Number(x.amount||0)/1000000,date:x.transaction_date||x.created_at.slice(0,10)})):local().transactions||[],
+   leagueTeams:teams.length?teams.map(x=>x.name):local().leagueTeams||[],
+   matches:ms.length?ms.map(x=>({id:x.client_id||x.id,home:x.home_team,away:x.away_team,hg:x.home_goals,ag:x.away_goals,date:x.match_date})):local().matches||[],
+   transfers:trs.length?trs.map(x=>({id:x.client_id||x.id,type:x.transfer_type,player:x.player_name,club:x.counterparty_club,fee:Number(x.fee||0),date:x.transfer_date,pos:x.position,group:x.group_name})):local().transfers||[],
+   lineups:ls.length?Object.fromEntries(ls.map(x=>[x.formation,x.lineup||{}])):local().lineups||{}
   };
-  if(!teams.length)d.leagueTeams=local().leagueTeams||[];
-  window.setClubData(d);
+  window.setClubData(d);await pushCloud(d);
  } else {await pushCloud(local());}
 }
 async function pushCloud(d){
