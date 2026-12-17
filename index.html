@@ -49,9 +49,9 @@ body.public-mode .owner{color:#d4b56a}
   <div class="crest">AK</div>
   <h1>구단 관리자 로그인</h1>
   <p>KIII KIII FC · AS VELARION 관리 시스템</p>
-  <div class="field"><label for="adminEmail">관리자 이메일</label><input id="adminEmail" type="email" value="tajipan33@gmail.com" readonly required></div>
-  <button class="btn primary" id="loginSubmit" type="submit">로그인 링크 받기</button>
-  <div class="authError" id="authError" role="alert">등록된 관리자 이메일로 보안 로그인 링크를 전송합니다.</div>
+  <div class="field"><label for="adminCode">관리자 코드</label><input id="adminCode" type="password" inputmode="text" autocomplete="current-password" placeholder="관리자 코드를 입력하세요" required></div>
+  <button class="btn primary" id="loginSubmit" type="submit">코드로 로그인</button>
+  <div class="authError" id="authError" role="alert">발급받은 관리자 코드를 입력하세요.</div>
  </form>
 </section>
 <main class="shell" id="clubApp" style="display:none">
@@ -218,13 +218,22 @@ document.getElementById("adminAccess").addEventListener("click",()=>{gate.style.
 document.getElementById("closeAdminGate").addEventListener("click",()=>{gate.style.display="none";});
 document.addEventListener("click",e=>{if(!currentSession){const b=e.target.closest("button");if(b&&!b.classList.contains("tab")&&!["adminAccess","closeAdminGate","exportBtn","installApp"].includes(b.id)){e.preventDefault();e.stopImmediatePropagation();}}},true);
 document.addEventListener("submit",e=>{if(!currentSession&&e.target.id!=="adminLoginForm"){e.preventDefault();e.stopImmediatePropagation();}},true);
-document.getElementById("adminLoginForm").addEventListener("submit",async e=>{e.preventDefault();errorBox.textContent="";loginButton.disabled=true;loginButton.textContent="전송 중...";
- const email=document.getElementById("adminEmail").value.trim().toLowerCase();
- if(email!=="tajipan33@gmail.com"){errorBox.textContent="허용되지 않은 관리자 이메일입니다.";loginButton.disabled=false;loginButton.textContent="로그인 링크 받기";return;}
- const {error}=await supabase.auth.signInWithOtp({email,options:{emailRedirectTo:window.location.origin}});
- if(error){errorBox.textContent="로그인 링크 전송 실패: "+(error.message||"Supabase Auth 설정을 확인하세요.");loginButton.disabled=false;loginButton.textContent="로그인 링크 받기";return;}
- errorBox.textContent="로그인 링크를 전송했습니다. 이메일을 확인하고 링크를 눌러 로그인하세요.";
- loginButton.disabled=false;loginButton.textContent="로그인 링크 다시 받기";
+document.getElementById("adminLoginForm").addEventListener("submit",async e=>{
+ e.preventDefault();errorBox.textContent="";loginButton.disabled=true;loginButton.textContent="인증 중...";
+ const code=document.getElementById("adminCode").value.trim();
+ try{
+  const response=await fetch(SUPABASE_URL+"/functions/v1/club-admin-code-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({code})});
+  const result=await response.json();
+  if(!response.ok||!result.token_hash)throw new Error(result.error||"관리자 코드 인증에 실패했습니다.");
+  const {data,error}=await supabase.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
+  if(error)throw error;
+  document.getElementById("adminCode").value="";
+  show(data.session);
+ }catch(err){
+  errorBox.textContent=err.message||"로그인에 실패했습니다.";
+ }finally{
+  loginButton.disabled=false;loginButton.textContent="코드로 로그인";
+ }
 });
 document.getElementById("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();profile=null;show(null)});
 supabase.auth.onAuthStateChange((_event,s)=>{show(s);if(!s){profile=null;loadPublicCloud().catch(e=>console.error(e));}});
