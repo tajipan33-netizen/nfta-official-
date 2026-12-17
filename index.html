@@ -56,7 +56,7 @@
 <div class="stats"><div class="stat"><label>등록 선수</label><strong id="countPlayers">34</strong><small>명</small></div><div class="stat"><label>1군 선수</label><strong id="countFirst">24</strong><small>명</small></div><div class="stat"><label>B군 선수</label><strong id="countB">10</strong><small>명</small></div><div class="stat"><label>선수단 시장 가치</label><strong id="totalValue">0</strong><small>M</small></div></div>
 <div class="panel"><div class="panelHead"><div><h2>등록 선수단</h2><p>선수 정보를 추가·수정하고 소속 그룹을 관리하세요.</p></div><button class="btn primary" id="addPlayer">＋ 선수 등록</button></div>
 <div class="tools"><input id="search" placeholder="선수 이름 검색"><select id="posFilter"><option value="">전체 포지션</option><option>GK</option><option>DF</option><option>MF</option><option>FW</option></select><select id="groupFilter"><option value="">전체 그룹</option><option>1군</option><option>B군</option></select></div>
-<div class="tableWrap"><table><thead><tr><th>선수</th><th>포지션</th><th>그룹</th><th>시장 가치</th><th>득점</th><th>도움</th><th>선방</th><th>메모</th><th>관리</th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="notice">선수단 정보는 이 브라우저에 자동 저장됩니다.</div></div></section>
+<div class="tableWrap"><table><thead><tr><th>선수</th><th>포지션</th><th>그룹</th><th>시장 가치</th><th>득점</th><th>도움</th><th>선방</th><th>메모</th><th>관리</th></tr></thead><tbody id="playersBody"></tbody></table></div><div class="notice">선수단 정보는 Supabase 클라우드에 저장되며, 같은 관리자 계정으로 다른 기기에서도 동기화됩니다.</div></div></section>
 <section id="financeView" class="hidden"><div class="stats"><div class="stat"><label>현재 잔액</label><strong id="finBalance">250</strong><small>M</small></div><div class="stat"><label>총 수입</label><strong id="totalIncome">0</strong><small>M</small></div><div class="stat"><label>총 지출</label><strong id="totalExpense">0</strong><small>M</small></div><div class="stat"><label>거래 내역</label><strong id="txCount">0</strong><small>건</small></div></div>
 <div class="financeGrid"><div class="panel"><div class="panelHead"><div><h2>거래 등록</h2><p>구단 수입 또는 지출을 기록합니다.</p></div></div><form id="txForm" class="formGrid"><div class="field"><label>거래 유형</label><select id="txType"><option value="income">수입</option><option value="expense">지출</option></select></div><div class="field"><label>항목</label><input id="txTitle" required placeholder="예: 선수 판매 수익"></div><div class="field"><label>금액 (M)</label><input id="txAmount" type="number" min="0.01" step="0.01" required placeholder="예: 12.5"></div><div class="field"><label>거래 날짜</label><input id="txDate" type="date" required></div><button class="btn primary" type="submit">거래 저장</button></form></div>
 <div class="panel"><div class="panelHead"><div><h2>재정 거래 내역</h2><p>등록된 수입과 지출을 확인합니다.</p></div></div><div class="tableWrap"><table><thead><tr><th>날짜</th><th>항목</th><th>유형</th><th>금액</th><th>관리</th></tr></thead><tbody id="txBody"></tbody></table></div></div></div></section>
@@ -110,7 +110,7 @@
 </section>
 
 <div class="panel" style="margin-top:16px"><div class="panelHead"><div><h2>데이터 백업</h2><p>기기 변경 전 JSON 파일로 데이터를 보관하고 복원할 수 있습니다.</p></div><div class="actions"><button class="btn" id="exportBtn">백업 내보내기</button><button class="btn" id="importBtn">백업 불러오기</button><input id="importFile" type="file" accept="application/json" hidden></div></div><div class="notice">데이터는 현재 사용 중인 브라우저의 저장 공간(localStorage)에 보관됩니다. 다른 기기와 자동 동기화되지는 않습니다.</div></div>
-<footer class="footer">KIII KIII FC · CLUB OFFICE · VERSION 1.1</footer></main>
+<footer class="footer">KIII KIII FC · CLUB OFFICE · VERSION 1.2</footer></main>
 <div id="playerModal" class="modal hidden"><div class="dialog"><h3 id="modalTitle">선수 등록</h3><form id="playerForm" class="formGrid"><div class="field"><label>선수 이름</label><input id="pName" required></div><div class="field"><label>선수 사진</label><div class="photoTools"><img id="pPhotoPreview" class="photoPreview" alt="선수 사진 미리보기"><div><input id="pPhotoFile" type="file" accept="image/*" style="display:block;width:100%;max-width:100%;font-size:12px"><div class="photoHint" style="margin-top:7px">파일 선택을 눌러 기기에서 선수 사진을 선택하세요.</div><button type="button" class="btn" id="removePhoto" style="margin-top:7px">사진 제거</button></div></div></div><div class="row2"><div class="field"><label>포지션</label><select id="pPos"><option>GK</option><option>DF</option><option>MF</option><option>FW</option></select></div><div class="field"><label>소속 그룹</label><select id="pGroup"><option>1군</option><option>B군</option></select></div></div><div class="field"><label>시장 가치 (M)</label><input id="pValue" type="number" min="0" step="0.1" value="0"></div><div class="row2"><div class="field"><label>득점</label><input id="pGoals" type="number" min="0" step="1" value="0"></div><div class="field"><label>도움(어시스트)</label><input id="pAssists" type="number" min="0" step="1" value="0"></div></div><div class="field"><label>골키퍼 선방</label><input id="pSaves" type="number" min="0" step="1" value="0"></div><div class="field"><label>메모</label><textarea id="pNote" placeholder="선수 관련 메모"></textarea></div><div class="dialogFoot"><button type="button" class="btn" id="cancelPlayer">취소</button><button class="btn primary" type="submit">저장</button></div></form></div></div>
 <script type="module">
 const SUPABASE_URL="https://ojsdfmqihrrtkrgjogud.supabase.co";
@@ -149,13 +149,21 @@ async function loadCloud(){
   window.setClubData(d);await pushCloud(d);
  } else {await pushCloud(local());}
 }
+async function uploadPlayerPhoto(player,user){
+ if(!player.photo||!player.photo.startsWith("data:image/"))return player.photo||null;
+ const path=user.id+"/"+String(player.id).replace(/[^a-zA-Z0-9_-]/g,"_")+".jpg";
+ const blob=await (await fetch(player.photo)).blob();
+ const {error}=await supabase.storage.from("club-player-photos").upload(path,blob,{upsert:true,contentType:blob.type||"image/jpeg",cacheControl:"3600"});
+ if(error)throw error;
+ return supabase.storage.from("club-player-photos").getPublicUrl(path).data.publicUrl;
+}
 async function pushCloud(d){
  if(syncing||!profile)return;syncing=true;
  try{
   const user=(await supabase.auth.getUser()).data.user;if(!user)return;
   const base={owner_id:user.id,club_id:profile.id};
   const batches=[
-   ["squad_players",(d.players||[]).map(x=>({...base,client_id:String(x.id),name:x.name,position:x.pos,player_group:x.group||"1군",market_value:Number(x.value||0),goals:Number(x.goals||0),assists:Number(x.assists||0),saves:Number(x.saves||0),notes:x.note||null,photo_url:x.photo&&/^https?:/.test(x.photo)?x.photo:null})),"client_id"],
+   ["squad_players",await Promise.all((d.players||[]).map(async x=>({...base,client_id:String(x.id),name:x.name,position:x.pos,player_group:x.group||"1군",market_value:Number(x.value||0),goals:Number(x.goals||0),assists:Number(x.assists||0),saves:Number(x.saves||0),notes:x.note||null,photo_url:await uploadPlayerPhoto(x,user)}))),"client_id"],
    ["finance_transactions",(d.transactions||[]).map(x=>({...base,client_id:String(x.id),transaction_type:x.type,category:x.title,amount:Number(x.amount||0)*1000000,transaction_date:x.date||new Date().toISOString().slice(0,10),description:x.title})),"client_id"],
    ["league_teams",(d.leagueTeams||[]).map((name,i)=>({...base,client_id:"club-"+i,name})),"name"],
    ["league_matches",(d.matches||[]).map(x=>({...base,client_id:String(x.id),home_team:x.home,away_team:x.away,home_goals:Number(x.hg),away_goals:Number(x.ag),match_date:x.date})),"client_id"],
