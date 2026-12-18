@@ -128,6 +128,7 @@ async function initSupabase(){
  if(!supabaseInitPromise)supabaseInitPromise=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{
   supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
   window.clubSupabase=supabase;
+  supabase.auth.onAuthStateChange((_event,s)=>{show(s);if(!s){profile=null;loadPublicCloud().catch(e=>console.error(e));}});
   return supabase;
  }).catch(err=>{supabaseInitPromise=null;throw new Error("클라우드 인증 모듈 로딩 실패: "+(err?.message||err));});
  return supabaseInitPromise;
@@ -244,7 +245,7 @@ document.getElementById("adminLoginForm").addEventListener("submit",async e=>{
  }
 });
 document.getElementById("signOut").addEventListener("click",async()=>{await supabase.auth.signOut();profile=null;show(null)});
-supabase.auth.onAuthStateChange((_event,s)=>{show(s);if(!s){profile=null;loadPublicCloud().catch(e=>console.error(e));}});
+
 (async()=>{
  try{
   await initSupabase();\n  const {data:{session},error}=await supabase.auth.getSession();
