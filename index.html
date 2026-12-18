@@ -121,9 +121,17 @@ body.public-mode .owner{color:#d4b56a}
 <script type="module">
 const SUPABASE_URL="https://ojsdfmqihrrtkrgjogud.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY="sb_publishable_TzsvlGP3xDQzloriHAjMwA_pKJhWcBA";
-const {createClient}=await import("https://esm.sh/@supabase/supabase-js@2");
-const supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
-window.clubSupabase=supabase;
+let supabase=null;
+let supabaseInitPromise=null;
+async function initSupabase(){
+ if(supabase)return supabase;
+ if(!supabaseInitPromise)supabaseInitPromise=import("https://esm.sh/@supabase/supabase-js@2").then(({createClient})=>{
+  supabase=createClient(SUPABASE_URL,SUPABASE_PUBLISHABLE_KEY);
+  window.clubSupabase=supabase;
+  return supabase;
+ }).catch(err=>{supabaseInitPromise=null;throw new Error("클라우드 인증 모듈 로딩 실패: "+(err?.message||err));});
+ return supabaseInitPromise;
+}
 const gate=document.getElementById("authGate"),app=document.getElementById("clubApp");
 const errorBox=document.getElementById("authError"),loginButton=document.getElementById("loginSubmit");
 let profile=null,syncTimer=null,syncing=false;
@@ -221,7 +229,7 @@ document.getElementById("adminLoginForm").addEventListener("submit",async e=>{
  e.preventDefault();errorBox.textContent="";loginButton.disabled=true;loginButton.textContent="인증 중...";
  const code=document.getElementById("adminCode").value.trim();
  try{
-  const response=await fetch(SUPABASE_URL+"/functions/v1/club-admin-code-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({code})});
+  await initSupabase();\n  const response=await fetch(SUPABASE_URL+"/functions/v1/club-admin-code-login",{method:"POST",headers:{"Content-Type":"application/json","apikey":SUPABASE_PUBLISHABLE_KEY},body:JSON.stringify({code})});
   const result=await response.json();
   if(!response.ok||!result.token_hash)throw new Error(result.error||"관리자 코드 인증에 실패했습니다.");
   const {data,error}=await supabase.auth.verifyOtp({token_hash:result.token_hash,type:"magiclink"});
@@ -239,7 +247,7 @@ document.getElementById("signOut").addEventListener("click",async()=>{await supa
 supabase.auth.onAuthStateChange((_event,s)=>{show(s);if(!s){profile=null;loadPublicCloud().catch(e=>console.error(e));}});
 (async()=>{
  try{
-  const {data:{session},error}=await supabase.auth.getSession();
+  await initSupabase();\n  const {data:{session},error}=await supabase.auth.getSession();
   if(error)throw error;
   show(session);
   if(session)await connect();
